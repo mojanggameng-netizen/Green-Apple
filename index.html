@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Анимэ болон Кино</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            color: #FFFF00;
+            background-color: #000000;
+            padding: 32px 24px;
+            position: relative;
+        }
+
+        .bg-img {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            filter: contrast(1.45) brightness(1.25);
+            z-index: -2;
+        }
+
+        .bg-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.22);
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        .folder-wrap {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+        }
+
+        .folder-box {
+            display: block;
+            text-decoration: none;
+            color: #FFFF00;
+            background: rgba(0, 0, 0, 0.88);
+            border: 3px solid #FFFF00;
+            border-radius: 14px;
+            padding: 28px 24px;
+            text-align: center;
+            font-size: 26px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        .folder-box:hover,
+        .folder-box:focus {
+            background: rgba(25, 25, 0, 0.95);
+            transform: translateY(-3px);
+            outline: 3px dashed #FFFF00;
+            outline-offset: 3px;
+        }
+
+        .section-panel {
+            display: none;
+            margin-top: 8px;
+        }
+
+        .section-panel.active {
+            display: block;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            background: rgba(0, 0, 0, 0.88);
+            border: 3px solid #FFFF00;
+            border-radius: 12px;
+            padding: 12px 20px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .back-btn {
+            background: #FFFF00;
+            color: #000000;
+            border: 3px solid #FFFF00;
+            border-radius: 12px;
+            padding: 12px 20px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .back-btn:hover,
+        .back-btn:focus {
+            background: #000000;
+            color: #FFFF00;
+            outline: 3px dashed #FFFF00;
+            outline-offset: 2px;
+        }
+
+        .media-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .media-card {
+            background: rgba(0, 0, 0, 0.88);
+            border: 3px solid #FFFF00;
+            border-radius: 14px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .media-title {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .media-meta {
+            font-size: 16px;
+            opacity: 0.92;
+        }
+
+        .watch-btn {
+            background: #FFFF00;
+            color: #000000;
+            border: 2px solid #FFFF00;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .watch-btn:hover,
+        .watch-btn:focus {
+            background: #000000;
+            color: #FFFF00;
+        }
+
+        .player-box {
+            display: none;
+            margin-top: 24px;
+            background: rgba(0, 0, 0, 0.92);
+            border: 3px solid #FFFF00;
+            border-radius: 14px;
+            padding: 22px;
+        }
+
+        .player-box.active {
+            display: block;
+        }
+
+        .player-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .player-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .sub-btn,
+        .close-btn {
+            background: #000000;
+            color: #FFFF00;
+            border: 2px solid #FFFF00;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .sub-btn:hover,
+        .close-btn:hover {
+            background: #FFFF00;
+            color: #000000;
+        }
+
+        video {
+            width: 100%;
+            max-height: 520px;
+            border: 2px solid #FFFF00;
+            border-radius: 10px;
+            background: #000000;
+            margin-top: 10px;
+        }
+
+        .status-msg {
+            margin-top: 12px;
+            font-size: 16px;
+            color: #FFFF00;
+        }
+
+        video::cue {
+            color: #FFFF00;
+            background-color: rgba(0, 0, 0, 0.88);
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <img src="images.jpg.webp" alt="" class="bg-img">
+    <div class="bg-overlay"></div>
+
+    <div class="container">
+        <div id="homeFolders" class="folder-wrap">
+            <button type="button" class="folder-box" onclick="openSection('animeSection')">Анимэ үзэх</button>
+            <button type="button" class="folder-box" onclick="openSection('kinoSection')">Кино үзэх</button>
+        </div>
+
+        <div id="animeSection" class="section-panel">
+            <div class="top-actions">
+                <div class="section-title">Анимэ үзэх</div>
+                <button type="button" class="back-btn" onclick="goHome()">← Буцах</button>
+            </div>
+
+            <div class="media-list" id="animeList"></div>
+        </div>
+
+        <div id="kinoSection" class="section-panel">
+            <div class="top-actions">
+                <div class="section-title">Кино үзэх</div>
+                <button type="button" class="back-btn" onclick="goHome()">← Буцах</button>
+            </div>
+
+            <div class="media-list" id="kinoList"></div>
+        </div>
+
+        <div id="playerBox" class="player-box">
+            <div class="player-header">
+                <div id="playerTitle" class="media-title"></div>
+                <div class="player-controls">
+                    <button type="button" id="subToggleBtn" class="sub-btn" onclick="toggleSubtitle()">CC Хадмал: Асаалттай</button>
+                    <button type="button" class="close-btn" onclick="closePlayer()">✖ Хаах</button>
+                </div>
+            </div>
+            <div id="playerBody"></div>
+            <div id="playerStatus" class="status-msg"></div>
+        </div>
+    </div>
+
+    <script>
+        const animes = [
+            {
+                title: "Chainsaw Man — The Movie: Reze Arc",
+                episode: "Movie",
+                videoUrl: "goodone_web.mp4",
+                subtitleUrl: "goodone-mn.vtt"
+            }
+        ];
+
+        const movies = [
+            {
+                title: "Шинэ кино #1",
+                episode: "HD • Монгол хадмалтай",
+                videoUrl: "movie1_web.mp4",
+                subtitleUrl: "movie1_web-mn.vtt"
+            }
+        ];
+
+        let subtitleEnabled = true;
+
+        function renderMediaList(listId, items, category) {
+            const listEl = document.getElementById(listId);
+            listEl.innerHTML = items.map((item, idx) => `
+                <div class="media-card">
+                    <div>
+                        <div class="media-title">${item.title}</div>
+                        <div class="media-meta">${item.episode}</div>
+                    </div>
+                    <button type="button" class="watch-btn" onclick="playMedia('${category}', ${idx})">▶ Үзэх</button>
+                </div>
+            `).join('');
+        }
+
+        function openSection(sectionId) {
+            document.getElementById('homeFolders').style.display = 'none';
+            document.getElementById('animeSection').classList.remove('active');
+            document.getElementById('kinoSection').classList.remove('active');
+            document.getElementById(sectionId).classList.add('active');
+            closePlayer();
+        }
+
+        function goHome() {
+            document.getElementById('animeSection').classList.remove('active');
+            document.getElementById('kinoSection').classList.remove('active');
+            document.getElementById('homeFolders').style.display = 'grid';
+            closePlayer();
+        }
+
+        function applySubtitleMode() {
+            const videoEl = document.getElementById('videoPlayer');
+            const btnEl = document.getElementById('subToggleBtn');
+            if (!videoEl || !btnEl) return;
+
+            if (videoEl.textTracks && videoEl.textTracks[0]) {
+                videoEl.textTracks[0].mode = subtitleEnabled ? 'showing' : 'hidden';
+            }
+            btnEl.textContent = subtitleEnabled ? 'CC Хадмал: Асаалттай' : 'CC Хадмал: Унтраалттай';
+        }
+
+        function toggleSubtitle() {
+            subtitleEnabled = !subtitleEnabled;
+            applySubtitleMode();
+        }
+
+        function getMediaErrorMessage(err, fileName) {
+            if (!err) return "Тодорхойгүй алдаа гарлаа.";
+            switch (err.code) {
+                case 1:
+                    return "Унших явц тасалдлаа (MEDIA_ERR_ABORTED).";
+                case 2:
+                    return `Файл эсвэл зам уншихад алдаа гарлаа (MEDIA_ERR_NETWORK). '${fileName}' файл aaaa хавтас дотор байгаа эсэхийг шалгаарай.`;
+                case 3:
+                    return "Видео кодчилол/формат браузерт таарахгүй байна (MEDIA_ERR_DECODE). FFmpeg-ээр H.264 + AAC болгож хөрвүүлэх шаардлагатай.";
+                case 4:
+                    return `Эх сурвалж олдсонгүй эсвэл дэмжигдэхгүй байна (MEDIA_ERR_SRC_NOT_FOUND): '${fileName}'.`;
+                default:
+                    return "Медиа алдаа (код: " + err.code + ").";
+            }
+        }
+
+        function playMedia(category, index) {
+            const sourceList = category === 'movie' ? movies : animes;
+            const item = sourceList[index];
+            const playerBox = document.getElementById('playerBox');
+            const playerTitle = document.getElementById('playerTitle');
+            const playerBody = document.getElementById('playerBody');
+            const playerStatus = document.getElementById('playerStatus');
+
+            playerTitle.textContent = `${item.title} — ${item.episode}`;
+            playerBox.classList.add('active');
+            playerStatus.textContent = "Видео болон хадмал уншиж байна...";
+
+            if (!item.videoUrl) {
+                playerBody.innerHTML = '';
+                playerStatus.textContent = "Энэ файлын .mp4 зам хараахан холбогдоогүй байна.";
+                return;
+            }
+
+            const trackTag = item.subtitleUrl
+                ? `<track id="subTrack" src="${encodeURI(item.subtitleUrl)}" kind="subtitles" srclang="mn" label="Монгол" default>`
+                : '';
+
+            playerBody.innerHTML = `
+                <video id="videoPlayer" controls autoplay>
+                    <source src="${encodeURI(item.videoUrl)}" type="video/mp4">
+                    ${trackTag}
+                </video>
+            `;
+
+            const videoEl = document.getElementById('videoPlayer');
+            const trackEl = document.getElementById('subTrack');
+
+            if (trackEl) {
+                trackEl.addEventListener('load', () => {
+                    applySubtitleMode();
+                });
+            }
+
+            videoEl.addEventListener('loadedmetadata', () => {
+                applySubtitleMode();
+                playerStatus.textContent = "Видео бэлэн боллоо.";
+            });
+            videoEl.addEventListener('error', () => {
+                playerStatus.textContent = getMediaErrorMessage(videoEl.error, item.videoUrl);
+            });
+        }
+
+        function closePlayer() {
+            document.getElementById('playerBody').innerHTML = '';
+            document.getElementById('playerStatus').textContent = '';
+            document.getElementById('playerBox').classList.remove('active');
+        }
+
+        renderMediaList('animeList', animes, 'anime');
+        renderMediaList('kinoList', movies, 'movie');
+    </script>
+</body>
+</html>
